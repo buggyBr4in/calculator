@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator</title>
+  <link rel="stylesheet" href="calculator.css">
+</head>
+<body>
+  <div class="calculation-container">
+      <h2 id="render-calculation"></h2>
+      <h1 id="render-result"></h1>
+  </div>
+
+  <div class="btn-div">
+      <button class="del-btn" id="acBTN">AC</button>
+      <button class="btn" id="ope-btn-css" data-id="%">%</button>
+      <button class="del-btn" id="bsBTN">⌫</button>
+      <button class="btn" id="ope-btn-css" data-id="/">÷</button>
+      <br>
+      <button class="btn" data-id="7">7</button>
+      <button class="btn" data-id="8">8</button>
+      <button class="btn" data-id="9">9</button>
+      <button class="btn" id="ope-btn-css" data-id="*">x</button>
+      <br>
+      <button class="btn" data-id="4">4</button>
+      <button class="btn" data-id="5">5</button>
+      <button class="btn" data-id="6">6</button>
+      <button class="btn" id="ope-btn-css" data-id="-">-</button>
+      <br>
+      <button class="btn" data-id="5">1</button>
+      <button class="btn" data-id="2">2</button>
+      <button class="btn" data-id="3">3</button>
+      <button class="btn" id="ope-btn-css" data-id="+">+</button>
+      <br>
+      <button class="btn" data-id="0">0</button>
+      <button class="btn" data-id=".">.</button>
+      <button class="eq-btn" id="equals">=</button>
+  </div>
+  <script src="calculator.js"></script>
+</body>
+</html>
