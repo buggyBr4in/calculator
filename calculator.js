@@ -20,6 +20,7 @@ btn.forEach(button => {
       nums += value;
       renderingCalc += value;
       opeCounter = 0;
+      negCounter = 0
     } else if(value === ".") {
         if(!nums.includes(".")) {
           if(nums === "") {
@@ -29,6 +30,7 @@ btn.forEach(button => {
           nums += value;
           renderingCalc += value;
           opeCounter = 0;
+          negCounter = 0;
         }
     } else if(value === "-") {
         if(nums !== "" && /\d/.test(nums)) {
