@@ -9,8 +9,8 @@ let calcArr = [];
 let nums = "";
 let renderingCalc = "";
 
-let opeCounter = 1;
-let negCounter = 0;
+let hasOperator = true;
+let isNegative = false;
 const operators = ["-", "/", "+", "*"];
 
 btn.forEach(button => {
@@ -19,8 +19,8 @@ btn.forEach(button => {
     if(/^[0-9]$/.test(value)) {
       nums += value;
       renderingCalc += value;
-      opeCounter = 0;
-      negCounter = 0
+      hasOperator = false;
+      isNegative = false;
     } else if(value === ".") {
         if(!nums.includes(".")) {
           if(nums === "") {
@@ -29,8 +29,8 @@ btn.forEach(button => {
           }
           nums += value;
           renderingCalc += value;
-          opeCounter = 0;
-          negCounter = 0;
+          hasOperator = false;
+          isNegative = false;
         }
     } else if(value === "-") {
         if(nums !== "" && /\d/.test(nums)) {
@@ -38,14 +38,14 @@ btn.forEach(button => {
           calcArr.push(value);
           nums = "";
           renderingCalc += value;
-          opeCounter = 1;
-          negCounter = 0;
+          hasOperator = true;
+          isNegative = false;
         } else {
             const lastItem = calcArr[calcArr.length - 1];
-            if(calcArr.length === 0 && negCounter === 0 || operators.includes(lastItem) && negCounter === 0) {
+            if(calcArr.length === 0 && isNegative === false || operators.includes(lastItem) && isNegative === false) {
               nums += value;
-              opeCounter = 0;
-              negCounter = 1;
+              hasOperator = false;
+              isNegative = true;
               if(lastItem === "-")
                 return;
               else {
@@ -54,13 +54,13 @@ btn.forEach(button => {
             }
         }
     } else {
-        if(opeCounter < 1) {
+        if(hasOperator !== true) {
           calcArr.push(Number(nums));
           calcArr.push(value);
           renderingCalc += value;
           nums = "";
-          opeCounter = 1;
-          negCounter = 0;
+          hasOperator = true;
+          isNegative = false;
         }
     }
     
@@ -122,10 +122,22 @@ function calculationEval() {
 
 
 equals.addEventListener("click", () => {
-  
   if(typeof(calcArr[calcArr.length - 1]) === "string" && nums !== "") {
     calcArr.push(Number(nums));
     resultCalc.textContent = calculationEval();
   }
 })
 
+acBTN.addEventListener("click", () => {
+  // Reset to initial values
+  calcArr = [];
+  nums = "";
+  renderingCalc = "";
+  
+  // Reset checkers
+  hasOperator = true;
+  isNegative = false;
+  
+  renderCalc.textContent = renderingCalc;
+  resultCalc.textContent = "";
+})
