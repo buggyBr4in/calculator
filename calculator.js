@@ -65,14 +65,17 @@ btn.forEach(button => {
     }
     
     renderCalc.textContent = renderingCalc;
+
   })
 })
 
 let result = 0;
 
 function calculationEval() {
+  const evalCalc = [...calcArr];
   let multiplicationOrDivisionFound = false;
-  calcArr.forEach(operator => {
+  
+  evalCalc.forEach(operator => {
     if(operator === "/" || operator === "*" || operator === "%") { multiplicationOrDivisionFound = true;
     }
   })
@@ -80,51 +83,53 @@ function calculationEval() {
   if(multiplicationOrDivisionFound === true) {
     let result = 0;
     
-    for(let i = 0; i < calcArr.length; i++) {
-      const multiDivIndex = calcArr.findIndex(item => {
+    for(let i = 0; i < evalCalc.length; i++) {
+      const multiDivIndex = evalCalc.findIndex(item => {
         return item === "/" || item === "*" || item === "%";
       })
       
-      if(calcArr[multiDivIndex] === "/") {
-        result = calcArr[multiDivIndex - 1] / calcArr[multiDivIndex + 1];
-        calcArr.splice(multiDivIndex - 1, 3, result);
+      if(evalCalc[multiDivIndex] === "/") {
+        result = evalCalc[multiDivIndex - 1] / evalCalc[multiDivIndex + 1];
+        evalCalc.splice(multiDivIndex - 1, 3, result);
         i--;
-      } else if(calcArr[multiDivIndex] === "*") {
-        result = calcArr[multiDivIndex - 1] * calcArr[multiDivIndex + 1];
-        calcArr.splice(multiDivIndex - 1, 3, result);
+      } else if(evalCalc[multiDivIndex] === "*") {
+        result = evalCalc[multiDivIndex - 1] * evalCalc[multiDivIndex + 1];
+        evalCalc.splice(multiDivIndex - 1, 3, result);
         i--;
-      } else if(calcArr[multiDivIndex] === "%") {
-        result = calcArr[multiDivIndex - 1] % calcArr[multiDivIndex + 1];
-        calcArr.splice(multiDivIndex - 1, 3, result);
+      } else if(evalCalc[multiDivIndex] === "%") {
+        result = evalCalc[multiDivIndex - 1] % evalCalc[multiDivIndex + 1];
+        evalCalc.splice(multiDivIndex - 1, 3, result);
         i--;
       }
     }
   }
-  console.log(calcArr);
-  if(calcArr.length === 1) {
-    return calcArr[0];
+  
+  if(evalCalc.length === 1) {
+    return evalCalc[0];
   }
     
   let result = 0;
-  for(let i = 0; i < calcArr.length; i++) {
-    if(calcArr[i] === "+") {
-      result = calcArr[i - 1] + calcArr[i + 1];
-      calcArr.splice(i - 1, 3, result);
+  for(let i = 0; i < evalCalc.length; i++) {
+    if(evalCalc[i] === "+") {
+      result = evalCalc[i - 1] + evalCalc[i + 1];
+      evalCalc.splice(i - 1, 3, result);
       i--;
-    } else if(calcArr[i] === "-") {
-        result = calcArr[i - 1] - calcArr[i + 1];
-        calcArr.splice(i - 1, 3, result);
+    } else if(evalCalc[i] === "-") {
+        result = evalCalc[i - 1] - evalCalc[i + 1];
+        evalCalc.splice(i - 1, 3, result);
         i--;
       }
     }
-  return calcArr[0];
+  return evalCalc[0];
 }
-
 
 equals.addEventListener("click", () => {
   if(typeof(calcArr[calcArr.length - 1]) === "string" && nums !== "") {
     calcArr.push(Number(nums));
+    nums = "";
     resultCalc.textContent = calculationEval();
+    nums = `${calcArr[0]}`;
+    calcArr.splice(0, 1);
   }
 })
 
