@@ -13,6 +13,92 @@ let hasOperator = true;
 let isNegative = false;
 const operators = ["-", "/", "+", "*"];
 
+btn.forEach(button => {
+  button.addEventListener("click", () => {
+    const value = button.dataset.id;
+    if(/^[0-9]$/.test(value)) {
+      nums += value;
+      renderingCalc += value;
+      hasOperator = false;
+      isNegative = false;
+    } else if(value === ".") {
+        if(!nums.includes(".")) {
+          if(nums === "") {
+            nums += 0;
+            renderingCalc += 0;
+          }
+          nums += value;
+          renderingCalc += value;
+          hasOperator = false;
+          isNegative = false;
+        }
+    } else if(value === "-") {
+        if(nums !== "" && /\d/.test(nums)) {
+          calcArr.push(Number(nums));
+          calcArr.push(value);
+          
+          nums = "";
+          renderingCalc += value;
+          hasOperator = true;
+          isNegative = false;
+        } else {
+            const lastItem = calcArr[calcArr.length - 1];
+            
+            if(calcArr.length === 0 && isNegative === false || operators.includes(lastItem) && isNegative === false) {
+              nums += value;
+              hasOperator = false;
+              isNegative = true;
+              
+              if(lastItem === "-")
+                return;
+              else {
+                renderingCalc += value;
+              }
+            }
+        }
+    } else {
+        if(hasOperator !== true && nums !== "") {
+          calcArr.push(Number(nums));
+          calcArr.push(value);
+          renderingCalc += value;
+          nums = "";
+          hasOperator = true;
+          isNegative = false;
+        } else if (hasOperator !== true && nums === "") {
+            if(calcArr[calcArr.length - 1] === "number") {
+              calcArr.push(value);
+              renderingCalc += value;
+              hasOperator = true;
+              isNegative = false;
+            }
+        }
+    }
+    
+    renderCalc.textContent = renderingCalc;
+    
+    if(typeof(calcArr[calcArr.length - 1]) === "string" && nums !== "") {
+      calcArr.push(Number(nums));
+      nums = "";
+      hasOperator = false;
+      isNegative = true;
+      
+      resultCalc.textContent = calculationEval();
+    } else if(typeof(calcArr[calcArr.length - 1]) === "number" && nums !== "") {
+      let extendedLastNum = `${calcArr[calcArr.length - 1].toString()}` + nums;
+      
+      calcArr[calcArr.length - 1] = Number(extendedLastNum);
+      nums = "";
+      hasOperator = false;
+      isNegative = true;
+      
+      resultCalc.textContent = calculationEval();
+    }
+    
+    console.log(nums);
+    console.log(calcArr);
+  })
+})
+
 let result = 0;
 
 function calculationEval() {
@@ -51,63 +137,6 @@ function calculationEval() {
   if(evalCalc.length === 1) {
     return evalCalc[0];
   }
-
-btn.forEach(button => {
-  button.addEventListener("click", () => {
-    const value = button.dataset.id;
-    if(/^[0-9]$/.test(value)) {
-      nums += value;
-      renderingCalc += value;
-      hasOperator = false;
-      isNegative = false;
-    } else if(value === ".") {
-        if(!nums.includes(".")) {
-          if(nums === "") {
-            nums += 0;
-            renderingCalc += 0;
-          }
-          nums += value;
-          renderingCalc += value;
-          hasOperator = false;
-          isNegative = false;
-        }
-    } else if(value === "-") {
-        if(nums !== "" && /\d/.test(nums)) {
-          calcArr.push(Number(nums));
-          calcArr.push(value);
-          nums = "";
-          renderingCalc += value;
-          hasOperator = true;
-          isNegative = false;
-        } else {
-            const lastItem = calcArr[calcArr.length - 1];
-            if(calcArr.length === 0 && isNegative === false || operators.includes(lastItem) && isNegative === false) {
-              nums += value;
-              hasOperator = false;
-              isNegative = true;
-              if(lastItem === "-")
-                return;
-              else {
-                renderingCalc += value;
-              }
-            }
-        }
-    } else {
-        if(hasOperator !== true) {
-          calcArr.push(Number(nums));
-          calcArr.push(value);
-          renderingCalc += value;
-          nums = "";
-          hasOperator = true;
-          isNegative = false;
-        }
-    }
-    
-    renderCalc.textContent = renderingCalc;
-
-  })
-})
-
     
   let result = 0;
   for(let i = 0; i < evalCalc.length; i++) {
