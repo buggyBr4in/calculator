@@ -1,192 +1,209 @@
+
 const btn = document.querySelectorAll(".btn");
 const renderCalc = document.getElementById("render-calculation");
 const resultCalc = document.getElementById("render-result");
 const equalsBTN = document.getElementById("equals");
-const bsBTN = document.getElementById("bsBTN");
 const acBTN = document.getElementById("acBTN");
 
 let calcArr = [];
 let nums = "";
 let renderingCalc = "";
 
-let hasOperator = true;
-let isNegative = false;
-const operators = ["-", "/", "+", "*"];
+let justCalculated = false;
 
-// Evaluator of Calculation
-let result = 0;
+const operators = ["-", "/", "+", "*", "%"];
 
-function calculationEval() {
+// Check if a value is an operator
+function isOperator(value) {
+  return operators.includes(value);
+}
+
+// Check if the current number is valid
+function hasValidNumber() {
+  return nums !== "" &&
+         nums !== "-" &&
+         !Number.isNaN(Number(nums));
+}
+
+// Calculation Evaluator
+function calculationEval(calcArr) {
   const evalCalc = [...calcArr];
 
-  // PEMDAS: Multipication and Divison 
-  let multiplicationOrDivisionFound = false;
-  
-  evalCalc.forEach(operator => {
-    if(operator === "/" || operator === "*" || operator === "%") { multiplicationOrDivisionFound = true;
+  // PEMDAS: Multiplication, Division, Modulo
+  while (evalCalc.some(item => ["*", "/", "%"].includes(item))) {
+    const multiDivIndex = evalCalc.findIndex(item =>
+      ["*", "/", "%"].includes(item)
+    );
+
+    const operator = evalCalc[multiDivIndex];
+    const left = evalCalc[multiDivIndex - 1];
+    const right = evalCalc[multiDivIndex + 1];
+
+    if (typeof left !== "number" || typeof right !== "number") {
+      return NaN;
     }
-  })
-  
-  if(multiplicationOrDivisionFound === true) {
+
     let result = 0;
-    
-    for(let i = 0; i < evalCalc.length; i++) {
-      const multiDivIndex = evalCalc.findIndex(item => {
-        return item === "/" || item === "*" || item === "%";
-      })
-      
-      if(evalCalc[multiDivIndex] === "/") {
-        result = evalCalc[multiDivIndex - 1] / evalCalc[multiDivIndex + 1];
-        evalCalc.splice(multiDivIndex - 1, 3, result);
-        i--;
-      } else if(evalCalc[multiDivIndex] === "*") {
-        result = evalCalc[multiDivIndex - 1] * evalCalc[multiDivIndex + 1];
-        evalCalc.splice(multiDivIndex - 1, 3, result);
-        i--;
-      } else if(evalCalc[multiDivIndex] === "%") {
-        result = evalCalc[multiDivIndex - 1] % evalCalc[multiDivIndex + 1];
-        evalCalc.splice(multiDivIndex - 1, 3, result);
-        i--;
-      }
+
+    if (operator === "*") {
+      result = left * right;
+    } else if (operator === "/") {
+      result = left / right;
+    } else if (operator === "%") {
+      result = left % right;
     }
-  }
-  
-  if(evalCalc.length === 1) {
-    return evalCalc[0];
+
+    evalCalc.splice(multiDivIndex - 1, 3, result);
   }
 
-  // PEMDAS: Addition and Subtraction 
-  let result = 0;
-  for(let i = 0; i < evalCalc.length; i++) {
-    if(evalCalc[i] === "+") {
-      result = evalCalc[i - 1] + evalCalc[i + 1];
-      evalCalc.splice(i - 1, 3, result);
-      i--;
-    } else if(evalCalc[i] === "-") {
-        result = evalCalc[i - 1] - evalCalc[i + 1];
-        evalCalc.splice(i - 1, 3, result);
-        i--;
-      }
+  // PEMDAS: Addition and Subtraction
+  while (evalCalc.length > 1) {
+    const operator = evalCalc[1];
+    const left = evalCalc[0];
+    const right = evalCalc[2];
+
+    if (
+      typeof left !== "number" ||
+      typeof right !== "number" ||
+      (operator !== "+" && operator !== "-")
+    ) {
+      return NaN;
     }
+
+    let result = 0;
+
+    if (operator === "+") {
+      result = left + right;
+    } else if (operator === "-") {
+      result = left - right;
+    }
+
+    evalCalc.splice(0, 3, result);
+  }
+
   return evalCalc[0];
 }
 
-// Adding event listeners to the buttons
+// Automatic Calculation Preview
+function updatePreview() {
+  if (hasValidNumber() && isOperator(calcArr[calcArr.length - 1])) {
+    const previewCalc = [...calcArr, Number(nums)];
+
+    resultCalc.textContent = calculationEval(previewCalc);
+  }
+}
+
+// Calculator Button Events
 btn.forEach(button => {
   button.addEventListener("click", () => {
-    // Adding numbers to the calculation
     const value = button.dataset.id;
-    if(/^[0-9]$/.test(value)) {
+
+    // Number Input
+    if (/^[0-9]$/.test(value)) {
+      if (justCalculated) {
+        calcArr = [];
+        nums = "";
+        renderingCalc = "";
+        justCalculated = false;
+      }
+
       nums += value;
       renderingCalc += value;
-      hasOperator = false;
-      isNegative = false;
-    } else if(value === ".") {
-      // Decimal points rules
-        if(!nums.includes(".")) {
-          if(nums === "") {
-            nums += 0;
-            renderingCalc += 0;
-          }
-          nums += value;
-          renderingCalc += value;
-          hasOperator = false;
-          isNegative = false;
+
+    // Decimal Input
+    } else if (value === ".") {
+      if (justCalculated) {
+        calcArr = [];
+        nums = "";
+        renderingCalc = "";
+        justCalculated = false;
+      }
+
+      if (!nums.includes(".")) {
+        if (nums === "" || nums === "-") {
+          nums += "0";
+          renderingCalc += "0";
         }
-    } else if(value === "-") {
-      // Subtraction and Negative Numbers rules
-        if(nums !== "" && /\d/.test(nums)) {
-          calcArr.push(Number(nums));
-          calcArr.push(value);
-          
-          nums = "";
-          renderingCalc += value;
-          hasOperator = true;
-          isNegative = false;
-        } else {
-            const lastItem = calcArr[calcArr.length - 1];
-            
-            if(calcArr.length === 0 && isNegative === false || operators.includes(lastItem) && isNegative === false) {
-              nums += value;
-              hasOperator = false;
-              isNegative = true;
-              
-              if(lastItem === "-")
-                return;
-              else {
-                renderingCalc += value;
-              }
-            }
-        }
-    } else {
-      // Other Operator Rules
-        if(hasOperator !== true && nums !== "") {
-          calcArr.push(Number(nums));
-          calcArr.push(value);
-          renderingCalc += value;
-          nums = "";
-          hasOperator = true;
-          isNegative = false;
-        } else if (hasOperator !== true && nums === "") {
-            if(calcArr[calcArr.length - 1] === "number") {
-              calcArr.push(value);
-              renderingCalc += value;
-              hasOperator = true;
-              isNegative = false;
-            }
-        }
+
+        nums += ".";
+        renderingCalc += ".";
+      }
+
+    // Subtraction and Negative Numbers
+    } else if (value === "-") {
+      if (hasValidNumber()) {
+        calcArr.push(Number(nums));
+        calcArr.push(value);
+
+        nums = "";
+        renderingCalc += value;
+
+      } else if (nums === "" && (
+        calcArr.length === 0 ||
+        isOperator(calcArr[calcArr.length - 1])
+      )) {
+        nums = "-";
+        renderingCalc += value;
+      }
+
+    // Other Operators
+    } else if (isOperator(value)) {
+      if (hasValidNumber()) {
+        calcArr.push(Number(nums));
+        calcArr.push(value);
+
+        nums = "";
+        renderingCalc += value;
+
+      } else if (
+        nums === "" &&
+        calcArr.length > 0 &&
+        isOperator(calcArr[calcArr.length - 1])
+      ) {
+        // Replace the previous operator
+        calcArr[calcArr.length - 1] = value;
+        renderingCalc = renderingCalc.slice(0, -1) + value;
+      }
     }
-    
+
     renderCalc.textContent = renderingCalc;
 
-    // Auto calculation 
-    if(typeof(calcArr[calcArr.length - 1]) === "string" && nums !== "") {
-      calcArr.push(Number(nums));
-      nums = "";
-      hasOperator = false;
-      isNegative = true;
-      
-      resultCalc.textContent = calculationEval();
-    } else if(typeof(calcArr[calcArr.length - 1]) === "number" && nums !== "") {
-      let extendedLastNum = `${calcArr[calcArr.length - 1].toString()}` + nums;
-      
-      calcArr[calcArr.length - 1] = Number(extendedLastNum);
-      nums = "";
-      hasOperator = false;
-      isNegative = true;
-      
-      resultCalc.textContent = calculationEval();
-    }
-    
+    updatePreview();
+
     console.log(nums);
     console.log(calcArr);
-  })
-})
+  });
+});
 
-// Calculation removal and Finalizing Result
-equals.addEventListener("click", () => {
-  if(typeof(calcArr[calcArr.length - 1]) === "string" && nums !== "") {
-    calcArr.push(Number(nums));
-    nums = "";
-    resultCalc.textContent = calculationEval();
-    nums = `${calcArr[0]}`;
-    calcArr.splice(0, 1);
+// Finalizing Calculation
+equalsBTN.addEventListener("click", () => {
+  if (hasValidNumber() && isOperator(calcArr[calcArr.length - 1])) {
+    const finalCalc = [...calcArr, Number(nums)];
+    const finalResult = calculationEval(finalCalc);
+
+    resultCalc.textContent = finalResult;
+
+    nums = String(finalResult);
+    calcArr = [];
+    renderingCalc = nums;
+
+    renderCalc.textContent = renderingCalc;
+
+    justCalculated = true;
   }
-})
+});
 
+// Clear Calculator
 acBTN.addEventListener("click", () => {
-  // Reset to initial values
   calcArr = [];
   nums = "";
   renderingCalc = "";
-  
-  // Reset checkers
-  hasOperator = true;
-  isNegative = false;
-  
-  renderCalc.textContent = renderingCalc;
+
+  justCalculated = false;
+
+  renderCalc.textContent = "";
   resultCalc.textContent = "";
-})
+});
 
 // Directory
 // cd ~/storage/shared/Programs/Calculator
