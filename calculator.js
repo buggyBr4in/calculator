@@ -4,6 +4,7 @@ const renderCalc = document.getElementById("render-calculation");
 const resultCalc = document.getElementById("render-result");
 const equalsBTN = document.getElementById("equals");
 const acBTN = document.getElementById("acBTN");
+const delBTN = document.getElementById("bsBTN");
 
 let calcArr = [];
 let nums = "";
@@ -97,11 +98,11 @@ function updatePreview() {
 btn.forEach(button => {
   button.addEventListener("click", () => {
     const value = button.dataset.id;
-
+    
     // Number Input
     if (/^[0-9]$/.test(value)) {
       if (justCalculated) {
-        calcArr = [];
+        calcArr = [calculationEval(calcArr)];
         nums = "";
         renderingCalc = "";
         justCalculated = false;
@@ -112,8 +113,8 @@ btn.forEach(button => {
 
     // Decimal Input
     } else if (value === ".") {
-      if (justCalculated) {
-        calcArr = [];
+      if(justCalculated) {
+        calcArr = [calculationEval(calcArr)];
         nums = "";
         renderingCalc = "";
         justCalculated = false;
@@ -134,13 +135,14 @@ btn.forEach(button => {
       if (hasValidNumber()) {
         calcArr.push(Number(nums));
         calcArr.push(value);
-
+        
         nums = "";
         renderingCalc += value;
-
+        justCalculated = false;
+        
       } else if (nums === "" && (
         calcArr.length === 0 ||
-        isOperator(calcArr[calcArr.length - 1])
+        (isOperator(calcArr[calcArr.length - 1] && calcArr[calcArr.length - 1] !== "-"))
       )) {
         nums = "-";
         renderingCalc += value;
@@ -164,14 +166,12 @@ btn.forEach(button => {
         calcArr[calcArr.length - 1] = value;
         renderingCalc = renderingCalc.slice(0, -1) + value;
       }
+      justCalculated = false;
     }
 
     renderCalc.textContent = renderingCalc;
 
     updatePreview();
-
-    console.log(nums);
-    console.log(calcArr);
   });
 });
 
@@ -192,6 +192,10 @@ equalsBTN.addEventListener("click", () => {
     justCalculated = true;
   }
 });
+
+delBTN.addEventListener("click", () => {
+  console.log(calcArr);
+})
 
 // Clear Calculator
 acBTN.addEventListener("click", () => {
